@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tanmoy | @tnmXspark Workspace</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --bg-base: #050812;
@@ -68,7 +68,7 @@
             transition: transform 0.2s ease, opacity 0.2s ease;
             max-width: calc(100vw - 24px); max-height: calc(100dvh - var(--taskbar-height) - 16px);
         }
-        
+
         .window.maximized { top: 0 !important; left: 0 !important; width: 100% !important; height: calc(100dvh - var(--taskbar-height)) !important; max-width: none; max-height: none; border-radius: 0; transform: none; }
         .window.hidden { opacity: 0; pointer-events: none; transform: scale(0.95); }
 
@@ -129,8 +129,7 @@
             box-shadow: 0 0 10px rgba(85, 230, 208, 0.35), inset 0 0 0 3px #1a1a1a, inset 0 0 0 7px #111, inset 0 0 0 10px #1a1a1a, inset 0 0 0 14px #111;
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-        
+
         .player-info { display: flex; flex-direction: column; gap: 6px; overflow: hidden; flex-grow: 1; }
         .player-track { font-size: 0.75rem; font-weight: bold; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
         .player-track:hover { text-decoration: underline; color: var(--blue); }
@@ -152,11 +151,6 @@
         .matrix-val { color: var(--text-main); font-size: 0.75rem; overflow-wrap: anywhere; word-break: break-word; }
         .graph-box { padding: 12px; }
         #gh-graph { width: 100%; height: auto; min-height: 160px; max-height: 300px; display: block; overflow: visible; }
-        .lualine-bar { display: flex; background: rgba(3,7,15,.72); border-top: 1px solid rgba(148,163,184,.14); font-size: 0.7rem; font-weight: bold; flex-shrink: 0; flex-wrap: wrap; }
-        .lua-seg { padding: 6px 12px; display: flex; align-items: center; white-space: nowrap; }
-        .lua-mode { background: #161d2e; color: var(--cyan); }
-        .lua-file { color: var(--text-muted); font-weight: normal; margin-left: 10px; align-self: center; overflow: hidden; text-overflow: ellipsis; }
-
         /* ===== NETMAP VISUALIZER ===== */
         .netmap-body { padding: clamp(15px, 3vw, 25px); overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .netmap-header-bar { font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
@@ -174,12 +168,12 @@
         .folder-grid { display: flex; flex-wrap: wrap; gap: 15px; padding: 10px; }
 
         /* ===== TASKBAR ===== */
-        .taskbar { 
+        .taskbar {
             position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: var(--taskbar-height);
-            min-height: var(--taskbar-height); background: rgba(10, 15, 27, 0.95); 
-            border-top: 1px solid rgba(148, 163, 184, 0.20); display: flex; align-items: center; 
+            min-height: var(--taskbar-height); background: rgba(10, 15, 27, 0.95);
+            border-top: 1px solid rgba(148, 163, 184, 0.20); display: flex; align-items: center;
             padding: 5px 10px; padding-bottom: max(5px, env(safe-area-inset-bottom));
-            z-index: 99999; gap: 8px; flex-wrap: nowrap; overflow: hidden; 
+            z-index: 99999; gap: 8px; flex-wrap: nowrap; overflow: hidden;
         }
         .start-btn { flex: 0 0 auto; min-height: 34px; background: var(--blue); color: #000; font-weight: bold; padding: 6px 13px; border-radius: 6px; cursor: pointer; transition: background 0.2s; white-space: nowrap; font-size: 0.75rem; display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
         .start-btn:hover { background: var(--cyan); }
@@ -272,13 +266,13 @@
             <div class="icon-graphic">🚀</div>
             <div class="icon-name">Projects</div>
         </div>
-        
+
         <!-- CLICKABLE MUSIC FOLDER -->
         <div class="desktop-icon" onclick="openFolder('Music')">
             <div class="icon-graphic">📁</div>
             <div class="icon-name">Music</div>
         </div>
-                
+
         <div class="desktop-icon" onclick="openFile('docs/my-resume-cv.tex', 'tex')">
             <div class="icon-graphic">📊</div>
             <div class="icon-name">Curriculum-Vitae</div>
@@ -384,7 +378,7 @@
                     <div class="neofetch-line"><b>Shell</b>: bash</div>
                     <div class="neofetch-line"><b>WM/Editor</b>: Neovim</div>
                     <div class="neofetch-line"><b>Uptime</b>: infinite</div>
-                
+
 
 <!-- TURNTABLE PLAYER UNDER UPTIME -->
 <div class="mini-player">
@@ -425,21 +419,6 @@
                 </div>
             </div>
         </div>
-        <div class="lualine-bar">
-            <div class="lua-seg lua-mode">WEBRING</div>
-            <div class="lua-file" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <a href="https://ring.seggs.lol/redirect?from=tanmoy&dir=prev" style="color: var(--cyan); text-decoration: none;">← prev</a>
-                <span>|</span>
-                <a href="https://ring.seggs.lol/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-                    WEBRING OF INDIA'S YOUNGEST TECH-Nerds
-                </a>
-                <span>|</span>
-                <a href="https://ring.seggs.lol/random" style="color: var(--yellow); text-decoration: none;">random</a>
-                <span>|</span>
-                <a href="https://ring.seggs.lol/redirect?from=tanmoy&dir=next" style="color: var(--cyan); text-decoration: none;">next →</a>
-                <span class="cursor" style="animation: blink 1.2s step-end infinite; display: inline-block; width: 8px; height: 14px; background-color: var(--text-main);"></span>
-            </div>
-        </div>
     </div>
 
     <!-- NETMAP VISUALIZER WINDOW -->
@@ -455,7 +434,7 @@
         </div>
         <div class="netmap-body">
             <div class="netmap-header-bar" id="netmap-status-bar">Scanning network nodes...</div>
-            
+
             <div class="section-header" style="font-size: 0.65rem;">IDENTITY & SOCIAL NODES</div>
             <div class="nodes-grid">
                 <a href="https://github.com/tnm-yes-anyidea" class="node-card" target="_blank" rel="noopener">
@@ -523,7 +502,7 @@
 
             <div class="section-header" style="font-size: 0.65rem; color: var(--yellow);">LIVE DEPLOYMENTS // GITHUB-PAGES</div>
             <div class="nodes-grid" id="featured-projects-grid">
-               
+
             <div class="node-card" onclick="window.open('https://cable-desk-tan.vercel.app/', '_blank')" style="cursor: pointer;">
                     <div class="node-meta">
                         <span class="node-label" style="color: var(--blue);">vercel / live</span>
@@ -646,9 +625,9 @@
             try {
                 const response = await fetch(BLOG_API);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                
+
                 const blogs = await response.json();
-                
+
                 if (blogs && blogs.length > 0) {
                     blogGrid.innerHTML = blogs.map(blog => `
                         <a href="${BLOG_BASE_URL}${blog.path}" class="node-card" target="_blank" rel="noopener">
@@ -695,13 +674,13 @@
         let highestZ = 20;
         const windows = document.querySelectorAll('.window');
         windows.forEach(win => { win.addEventListener('mousedown', () => bringToFront(win.id)); });
-        
-        function bringToFront(id) { 
+
+        function bringToFront(id) {
             const win = document.getElementById(id);
             if (!win) return;
-            highestZ++; 
-            win.style.zIndex = highestZ; 
-            updateTaskbarActive(id); 
+            highestZ++;
+            win.style.zIndex = highestZ;
+            updateTaskbarActive(id);
         }
 
         function getAppTitle(id) {
@@ -834,7 +813,7 @@
             openWindow('file-viewer');
             document.getElementById('viewer-title').innerText = "/home/tanmoy/Desktop/" + folderName;
             const content = document.getElementById('viewer-content');
-            
+
             if (folderName === 'Music') {
                 content.innerHTML = `
                     <div class="folder-grid">
@@ -847,7 +826,7 @@
             } else {
                 content.innerHTML = `<div style="color:var(--text-muted); font-style:italic;">Directory is empty.</div>`;
             }
-            currentImgIndex = -1; 
+            currentImgIndex = -1;
         }
 
         function openFile(filename, ext) {
@@ -883,8 +862,8 @@
                 const cols = parseCSVLine(line);
                 html += '<tr style="border-bottom: 1px solid rgba(148,163,184,0.15);">';
                 cols.forEach(col => {
-                    html += i === 0 
-                        ? `<th style="padding:12px; background:rgba(103,183,255,0.15); color:var(--blue); font-weight:bold; position:sticky; top:0;">${col}</th>` 
+                    html += i === 0
+                        ? `<th style="padding:12px; background:rgba(103,183,255,0.15); color:var(--blue); font-weight:bold; position:sticky; top:0;">${col}</th>`
                         : `<td style="padding:12px; color:var(--text-main);">${col}</td>`;
                 });
                 html += '</tr>';
@@ -893,9 +872,9 @@
         }
 
         // Live Clock
-        function updateClock() { 
+        function updateClock() {
             const clockEl = document.getElementById('clock');
-            if (clockEl) clockEl.innerText = new Date().toLocaleTimeString('en-IN', { hour12: true, hour: 'numeric', minute: '2-digit' }); 
+            if (clockEl) clockEl.innerText = new Date().toLocaleTimeString('en-IN', { hour12: true, hour: 'numeric', minute: '2-digit' });
         }
         updateClock(); setInterval(updateClock, 1000);
 
