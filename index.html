@@ -381,14 +381,16 @@
 
 
 <!-- TURNTABLE PLAYER UNDER UPTIME -->
+<!-- TURNTABLE PLAYER UNDER UPTIME -->
 <div class="mini-player">
     <div class="turntable" id="turntable-disc"></div>
     <div class="player-info">
-        <a href="#" id="matrix-now-playing" class="player-track">Track 1</a>
-        <div class="player-artist" id="matrix-artist">Synth // .js</div>
+        <div id="matrix-now-playing" class="player-track">End of Line</div>
+        <div class="player-artist" id="matrix-artist">Daft Punk</div>
+        <div class="player-artist" id="matrix-cover" style="color: var(--yellow); font-size: 0.6rem;">Synth Cover by Tanmoy</div>
         <div class="player-controls">
             <button class="p-btn" id="btn-prev" title="Previous Track">⏮</button>
-            <button class="p-btn play" id="btn-play-pause" title="Play / Pause Synth">▶</button>
+            <button class="p-btn play" id="btn-play-pause" title="Play / Pause">▶</button>
             <button class="p-btn" id="btn-next" title="Next Track">⏭</button>
         </div>
     </div>
@@ -600,8 +602,6 @@
         <div class="taskbar-clock" id="clock">00:00 AM</div>
     </div>
 
-    <!-- TONE.JS WEB AUDIO SYNTHESIS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <!-- GH-GRAPH SCRIPT (Relative Path) -->
     <script src="./gh-graph.js" data-username="tnm-yes-anyidea"></script>
@@ -900,543 +900,86 @@
             return arr;
         }
 
-        // Turntable Player Engine & 8-Track Procedural Synthesizer
+      // Turntable Player Engine (Local Instrumental Covers)
         const matrixNP = document.getElementById('matrix-now-playing');
         const matrixArtist = document.getElementById('matrix-artist');
+        const matrixCover = document.getElementById('matrix-cover');
         const btnPlay = document.getElementById('btn-play-pause');
         const record = document.getElementById('turntable-disc');
 
-        let currentSongIndex = 0;
-        let isPlaying = false;
-        let durSec = 180;
-        let elapSec = 0;
-        let timer = null;
-        let audioInitialized = false;
-
-        let masterBus = null;
-        let activeNodes = [];
-        let activeParts = [];
-
         const tracks = [
-            { title: "Track 1", subtitle: "Synth // 01", duration: "2:40", bpm: 122 },
-            { title: "Track 2", subtitle: "Synth // 02", duration: "3:10", bpm: 128 },
-            { title: "Track 3", subtitle: "Synth // 03", duration: "3:20", bpm: 88  },
-            { title: "Track 4", subtitle: "Synth // 04", duration: "2:50", bpm: 144 },
-            { title: "Track 5", subtitle: "Synth // 05", duration: "3:00", bpm: 76  },
-            { title: "Track 6", subtitle: "Synth // 06", duration: "3:30", bpm: 124 },
-            { title: "Track 7", subtitle: "Synth // 07", duration: "3:15", bpm: 108 },
-            { title: "Track 8", subtitle: "Synth // 08", duration: "3:40", bpm: 96  }
+            {
+                title: "End of Line",
+                artist: "Daft Punk",
+                cover: "Synth Cover by me",
+                src: "instrumentals/End-of-line_synth.mp3"
+            },
+            {
+                title: "Let It Happen",
+                artist: "Tame Impala",
+                cover: "Guitar Cover by me",
+                src: "instrumentals/Let-it-happen_guitar.mp3"
+            },
+            {
+                title: "Theorists",
+                artist: "Ludwig Göransson",
+                cover: "Violin Cover by me",
+                src: "instrumentals/theorists_violin.mp3"
+            }
         ];
 
-        function regNode(node) {
-            activeNodes.push(node);
-            return node;
-        }
+        const audio = new Audio();
+        audio.preload = "metadata";
 
-        function regPart(part) {
-            activeParts.push(part);
-            return part;
-        }
+        let currentSongIndex = 0;
+        let isPlaying = false;
 
-        function initMasterBus() {
-            if (audioInitialized) return;
-            const masterVol = new Tone.Volume(-5).toDestination();
-            const reverb = new Tone.Reverb({ decay: 5.5, preDelay: 0.08, wet: 0.38 }).connect(masterVol);
-            const delay = new Tone.FeedbackDelay({ delayTime: "8n.", feedback: 0.32, wet: 0.24 }).connect(reverb);
-            const chorus = new Tone.Chorus({ frequency: 1.5, delayTime: 3.8, depth: 0.75, wet: 0.5 }).connect(delay).start();
-
-            masterBus = { masterVol, reverb, delay, chorus };
-            audioInitialized = true;
-        }
-
-        function clearActiveTrack() {
-            Tone.Transport.stop();
-            Tone.Transport.cancel();
-            activeParts.forEach(p => p.dispose());
-            activeNodes.forEach(n => n.dispose());
-            activeParts = [];
-            activeNodes = [];
-        }
-
-        function buildTrack(index) {
-            initMasterBus();
-            clearActiveTrack();
-
-            Tone.Transport.bpm.value = tracks[index].bpm;
-
-            switch (index) {
-                // --- TRACK 1 ---
-                case 0: {
-                    const snare = regNode(new Tone.NoiseSynth({
-                        noise: { type: "white" },
-                        envelope: { attack: 0.001, decay: 0.08, sustain: 0 }
-                    }).connect(masterBus.reverb));
-                    snare.volume.value = -10;
-
-                    const horn = regNode(new Tone.MonoSynth({
-                        oscillator: { type: "sawtooth" },
-                        filter: { Q: 2, type: "lowpass", rolloff: -24 },
-                        envelope: { attack: 0.015, decay: 0.18, sustain: 0.35, release: 0.12 },
-                        filterEnvelope: { attack: 0.01, decay: 0.12, sustain: 0.25, baseFrequency: 320, octaves: 2.4 }
-                    }).connect(masterBus.reverb));
-                    horn.volume.value = -4;
-
-                    const bass = regNode(new Tone.Synth({
-                        oscillator: { type: "triangle" },
-                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.3, release: 0.2 }
-                    }).connect(masterBus.masterVol));
-                    bass.volume.value = -6;
-
-                    const snarePart = regPart(new Tone.Part((time) => {
-                        snare.triggerAttackRelease("16n", time);
-                    }, [
-                        ["0:0:0"], ["0:0:2"], ["0:0:3"], ["0:1:0"], ["0:1:2"],
-                        ["0:2:0"], ["0:2:2"], ["0:2:3"], ["0:3:0"], ["0:3:2"]
-                    ]));
-                    snarePart.loop = true;
-                    snarePart.loopEnd = "1m";
-                    snarePart.start(0);
-
-                    const melodyPart = regPart(new Tone.Part((time, note) => {
-                        horn.triggerAttackRelease(note, "8n", time, 0.8);
-                    }, [
-                        ["0:0:0", "D4"], ["0:0:2", "G4"], ["0:1:0", "G4"], ["0:1:2", "A4"],
-                        ["0:2:0", "Bb4"], ["0:2:2", "A4"], ["0:3:0", "G4"], ["0:3:2", "F4"],
-                        ["1:0:0", "D4"], ["1:1:0", "F4"], ["1:1:2", "G4"], ["1:2:0", "A4"],
-                        ["1:2:2", "Bb4"], ["1:3:0", "C5"], ["1:3:2", "A4"],
-                        ["2:0:0", "Bb4"], ["2:0:2", "D5"], ["2:1:2", "D5"], ["2:2:0", "C5"],
-                        ["2:2:2", "Bb4"], ["2:3:0", "A4"], ["2:3:2", "F4"],
-                        ["3:0:0", "G4"], ["3:1:0", "D4"], ["3:2:0", "G4"]
-                    ]));
-                    melodyPart.loop = true;
-                    melodyPart.loopEnd = "4m";
-                    melodyPart.start(0);
-
-                    const bassPart = regPart(new Tone.Part((time, note) => {
-                        bass.triggerAttackRelease(note, "4n", time, 0.85);
-                    }, [
-                        ["0:0:0", "G2"], ["0:2:0", "D2"], ["1:0:0", "F2"], ["1:2:0", "C2"],
-                        ["2:0:0", "Bb2"], ["2:2:0", "F2"], ["3:0:0", "G2"], ["3:2:0", "D2"]
-                    ]));
-                    bassPart.loop = true;
-                    bassPart.loopEnd = "4m";
-                    bassPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 2 ---
-                case 1: {
-                    const filter = regNode(new Tone.Filter({ frequency: 2400, type: "lowpass" }).connect(masterBus.chorus));
-                    const arpSynth = regNode(new Tone.Synth({
-                        oscillator: { type: "sawtooth" },
-                        envelope: { attack: 0.005, decay: 0.16, sustain: 0.12, release: 0.25 }
-                    }).connect(filter));
-                    arpSynth.volume.value = -4;
-
-                    const padSynth = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fattriangle", count: 3, spread: 18 },
-                        envelope: { attack: 1.0, decay: 1.2, sustain: 0.8, release: 2.2 }
-                    }).connect(masterBus.reverb));
-                    padSynth.volume.value = -10;
-
-                    const arpPart = regPart(new Tone.Part((time, note) => {
-                        arpSynth.triggerAttackRelease(note, "16n", time, 0.72);
-                    }, [
-                        ["0:0:0", "E4"], ["0:0:2", "A4"], ["0:1:0", "B4"], ["0:1:2", "E5"],
-                        ["0:2:0", "A4"], ["0:2:2", "B4"], ["0:3:0", "E5"], ["0:3:2", "B4"],
-                        ["1:0:0", "C4"], ["1:0:2", "G4"], ["1:1:0", "B4"], ["1:1:2", "E5"],
-                        ["1:2:0", "G4"], ["1:2:2", "B4"], ["1:3:0", "E5"], ["1:3:2", "B4"],
-                        ["2:0:0", "A3"], ["2:0:2", "E4"], ["2:1:0", "A4"], ["2:1:2", "C5"],
-                        ["2:2:0", "E4"], ["2:2:2", "A4"], ["2:3:0", "C5"], ["2:3:2", "A4"],
-                        ["3:0:0", "B3"], ["3:0:2", "F#4"], ["3:1:0", "A4"], ["3:1:2", "D#5"],
-                        ["3:2:0", "F#4"], ["3:2:2", "A4"], ["3:3:0", "D#5"], ["3:3:2", "A4"]
-                    ]));
-                    arpPart.loop = true;
-                    arpPart.loopEnd = "4m";
-                    arpPart.start(0);
-
-                    const padPart = regPart(new Tone.Part((time, chord) => {
-                        padSynth.triggerAttackRelease(chord, "1m", time, 0.6);
-                    }, [
-                        ["0:0:0", ["E2", "B2", "G3"]],
-                        ["1:0:0", ["C2", "G2", "E3"]],
-                        ["2:0:0", ["A1", "E2", "C3"]],
-                        ["3:0:0", ["B1", "F#2", "D#3"]]
-                    ]));
-                    padPart.loop = true;
-                    padPart.loopEnd = "4m";
-                    padPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 3 ---
-                case 2: {
-                    const filter = regNode(new Tone.Filter({ frequency: 1500, type: "lowpass" }).connect(masterBus.reverb));
-                    const organ = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fatsawtooth", count: 4, spread: 24 },
-                        envelope: { attack: 0.9, decay: 1.5, sustain: 0.85, release: 3.0 }
-                    }).connect(filter));
-                    organ.volume.value = -7;
-
-                    const bell = regNode(new Tone.Synth({
-                        oscillator: { type: "sine" },
-                        envelope: { attack: 0.01, decay: 1.2, sustain: 0.1, release: 2.0 }
-                    }).connect(masterBus.delay));
-                    bell.volume.value = -6;
-
-                    const organPart = regPart(new Tone.Part((time, chord) => {
-                        organ.triggerAttackRelease(chord, "1m", time, 0.8);
-                    }, [
-                        ["0:0:0", ["A1", "E2", "B2", "C3", "E3"]],
-                        ["1:0:0", ["F1", "C2", "A2", "C3", "E3"]],
-                        ["2:0:0", ["D1", "A1", "F2", "A2", "D3"]],
-                        ["3:0:0", ["E1", "B1", "G#2", "B2", "E3"]]
-                    ]));
-                    organPart.loop = true;
-                    organPart.loopEnd = "4m";
-                    organPart.start(0);
-
-                    const bellPart = regPart(new Tone.Part((time, note) => {
-                        bell.triggerAttackRelease(note, "4n", time, 0.7);
-                    }, [
-                        ["0:2:0", "E5"], ["0:3:0", "C5"], ["1:2:0", "A5"], ["1:3:0", "E5"],
-                        ["2:2:0", "F5"], ["2:3:0", "D5"], ["3:2:0", "G#5"], ["3:3:0", "E5"]
-                    ]));
-                    bellPart.loop = true;
-                    bellPart.loopEnd = "4m";
-                    bellPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 4 ---
-                case 3: {
-                    const filter = regNode(new Tone.Filter({ frequency: 1900, type: "lowpass" }).connect(masterBus.delay));
-                    const pulseSynth = regNode(new Tone.Synth({
-                        oscillator: { type: "fattriangle", count: 2, spread: 12 },
-                        envelope: { attack: 0.008, decay: 0.14, sustain: 0.15, release: 0.2 }
-                    }).connect(filter));
-                    pulseSynth.volume.value = -4;
-
-                    const warmPad = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "sawtooth" },
-                        envelope: { attack: 1.5, decay: 1.0, sustain: 0.7, release: 2.5 }
-                    }).connect(masterBus.reverb));
-                    warmPad.volume.value = -12;
-
-                    const cascadePart = regPart(new Tone.Part((time, note) => {
-                        pulseSynth.triggerAttackRelease(note, "16n", time, 0.75);
-                    }, [
-                        ["0:0:0", "D4"], ["0:0:1", "F4"], ["0:0:2", "A4"], ["0:0:3", "D5"],
-                        ["0:1:0", "F5"], ["0:1:1", "D5"], ["0:1:2", "A4"], ["0:1:3", "F4"],
-                        ["0:2:0", "D4"], ["0:2:1", "G4"], ["0:2:2", "Bb4"], ["0:2:3", "D5"],
-                        ["0:3:0", "G5"], ["0:3:1", "D5"], ["0:3:2", "Bb4"], ["0:3:3", "G4"],
-                        ["1:0:0", "C#4"], ["1:0:1", "E4"], ["1:0:2", "A4"], ["1:0:3", "C#5"],
-                        ["1:1:0", "E5"], ["1:1:1", "C#5"], ["1:1:2", "A4"], ["1:1:3", "E4"],
-                        ["1:2:0", "C4"], ["1:2:1", "F4"], ["1:2:2", "A4"], ["1:2:3", "C5"],
-                        ["1:3:0", "F5"], ["1:3:1", "C5"], ["1:3:2", "A4"], ["1:3:3", "F4"]
-                    ]));
-                    cascadePart.loop = true;
-                    cascadePart.loopEnd = "2m";
-                    cascadePart.start(0);
-
-                    const padPart = regPart(new Tone.Part((time, chord) => {
-                        warmPad.triggerAttackRelease(chord, "1m", time, 0.5);
-                    }, [
-                        ["0:0:0", ["D2", "A2", "F3"]],
-                        ["1:0:0", ["A1", "E2", "C#3"]]
-                    ]));
-                    padPart.loop = true;
-                    padPart.loopEnd = "2m";
-                    padPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 5 ---
-                case 4: {
-                    const droneFilter = regNode(new Tone.Filter({ frequency: 220, type: "lowpass" }).connect(masterBus.reverb));
-                    const subDrone = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fatsawtooth", count: 3, spread: 20 },
-                        envelope: { attack: 2.5, decay: 2.0, sustain: 0.9, release: 4.0 }
-                    }).connect(droneFilter));
-                    subDrone.volume.value = -4;
-
-                    const geiger = regNode(new Tone.MetalSynth({
-                        frequency: 400,
-                        envelope: { attack: 0.001, decay: 0.025, release: 0.01 },
-                        harmonicity: 5.1,
-                        modulationIndex: 16,
-                        resonance: 3000,
-                        octaves: 1.2
-                    }).connect(masterBus.reverb));
-                    geiger.volume.value = -18;
-
-                    const tensionLead = regNode(new Tone.Synth({
-                        oscillator: { type: "triangle" },
-                        envelope: { attack: 0.8, decay: 1.2, sustain: 0.6, release: 2.5 }
-                    }).connect(masterBus.delay));
-                    tensionLead.volume.value = -6;
-
-                    const dronePart = regPart(new Tone.Part((time, chord) => {
-                        subDrone.triggerAttackRelease(chord, "2m", time, 0.9);
-                    }, [
-                        ["0:0:0", ["D1", "A1", "D2"]],
-                        ["2:0:0", ["Bb0", "F1", "Bb1"]]
-                    ]));
-                    dronePart.loop = true;
-                    dronePart.loopEnd = "4m";
-                    dronePart.start(0);
-
-                    const tickPart = regPart(new Tone.Part((time) => {
-                        geiger.triggerAttackRelease("32n", time);
-                    }, [
-                        ["0:0:0"], ["0:0:3"], ["0:1:2"], ["0:2:0"], ["0:2:1"], ["0:3:2"]
-                    ]));
-                    tickPart.loop = true;
-                    tickPart.loopEnd = "1m";
-                    tickPart.start(0);
-
-                    const tensionPart = regPart(new Tone.Part((time, note) => {
-                        tensionLead.triggerAttackRelease(note, "2n", time, 0.7);
-                    }, [
-                        ["0:2:0", "A4"], ["1:2:0", "Bb4"], ["2:2:0", "F4"], ["3:2:0", "E4"]
-                    ]));
-                    tensionPart.loop = true;
-                    tensionPart.loopEnd = "4m";
-                    tensionPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 6 ---
-                case 5: {
-                    const rhythmFilter = regNode(new Tone.Filter({ frequency: 2200, type: "lowpass" }).connect(masterBus.chorus));
-                    const cleanGuitar = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fatsawtooth", count: 3, spread: 14 },
-                        envelope: { attack: 0.015, decay: 0.65, sustain: 0.15, release: 1.4 }
-                    }).connect(rhythmFilter));
-                    cleanGuitar.volume.value = -7;
-
-                    const soloLead = regNode(new Tone.MonoSynth({
-                        oscillator: { type: "fmtriangle", harmonicity: 2, modulationIndex: 1.5 },
-                        portamento: 0.03,
-                        filter: { Q: 2.5, type: "lowpass", rolloff: -12 },
-                        envelope: { attack: 0.01, decay: 0.5, sustain: 0.45, release: 1.2 },
-                        filterEnvelope: { attack: 0.01, decay: 0.3, sustain: 0.4, baseFrequency: 700, octaves: 2.2 }
-                    }).connect(masterBus.delay));
-                    soloLead.volume.value = -2;
-
-                    const rhythmPart = regPart(new Tone.Part((time, note) => {
-                        cleanGuitar.triggerAttackRelease(note, "8n", time, 0.6);
-                    }, [
-                        ["0:0:0", "E3"], ["0:0:2", "B3"], ["0:1:0", "E4"], ["0:1:2", "G4"],
-                        ["0:2:0", "B4"], ["0:2:2", "G4"], ["0:3:0", "E4"], ["0:3:2", "B3"],
-                        ["1:0:0", "C3"], ["1:0:2", "G3"], ["1:1:0", "C4"], ["1:1:2", "E4"],
-                        ["1:2:0", "G4"], ["1:2:2", "E4"], ["1:3:0", "C4"], ["1:3:2", "G3"],
-                        ["2:0:0", "A2"], ["2:0:2", "E3"], ["2:1:0", "A3"], ["2:1:2", "C4"],
-                        ["2:2:0", "E4"], ["2:2:2", "C4"], ["2:3:0", "A3"], ["2:3:2", "E3"],
-                        ["3:0:0", "B2"], ["3:0:2", "F#3"], ["3:1:0", "B3"], ["3:1:2", "D#4"],
-                        ["3:2:0", "F#4"], ["3:2:2", "D#4"], ["3:3:0", "B3"], ["3:3:2", "F#3"]
-                    ]));
-                    rhythmPart.loop = true;
-                    rhythmPart.loopEnd = "4m";
-                    rhythmPart.start(0);
-
-                    const soloPart = regPart(new Tone.Part((time, note) => {
-                        soloLead.triggerAttackRelease(note, "4n", time, 0.85);
-                    }, [
-                        ["0:0:0", "B4"], ["0:1:0", "E5"], ["0:2:0", "G5"], ["0:2:2", "F#5"], ["0:3:0", "E5"], ["0:3:2", "D5"],
-                        ["1:0:0", "E5"], ["1:1:2", "C5"], ["1:2:0", "G5"], ["1:3:0", "E5"],
-                        ["2:0:0", "C5"], ["2:1:0", "A4"], ["2:2:0", "E5"], ["2:2:2", "D5"], ["2:3:0", "C5"], ["2:3:2", "B4"],
-                        ["3:0:0", "B4"], ["3:1:0", "D#5"], ["3:2:0", "F#5"], ["3:3:0", "B5"]
-                    ]));
-                    soloPart.loop = true;
-                    soloPart.loopEnd = "4m";
-                    soloPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 7 ---
-                case 6: {
-                    const backingPad = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fattriangle", count: 3, spread: 16 },
-                        envelope: { attack: 0.6, decay: 1.0, sustain: 0.75, release: 2.0 }
-                    }).connect(masterBus.reverb));
-                    backingPad.volume.value = -10;
-
-                    const leadSynth = regNode(new Tone.MonoSynth({
-                        oscillator: { type: "fatsawtooth", count: 2, spread: 8 },
-                        portamento: 0.085,
-                        filter: { Q: 3.0, type: "lowpass", rolloff: -24 },
-                        envelope: { attack: 0.04, decay: 0.8, sustain: 0.7, release: 1.6 },
-                        filterEnvelope: { attack: 0.03, decay: 0.5, sustain: 0.5, baseFrequency: 550, octaves: 2.8 }
-                    }).connect(masterBus.delay));
-                    leadSynth.volume.value = -3;
-
-                    const chordPart = regPart(new Tone.Part((time, chord) => {
-                        backingPad.triggerAttackRelease(chord, "1m", time, 0.65);
-                    }, [
-                        ["0:0:0", ["F#2", "C#3", "F#3", "A3"]],
-                        ["1:0:0", ["E2", "B2", "E3", "G#3"]],
-                        ["2:0:0", ["D2", "A2", "D3", "F#3"]],
-                        ["3:0:0", ["A1", "E2", "A2", "C#3"]]
-                    ]));
-                    chordPart.loop = true;
-                    chordPart.loopEnd = "4m";
-                    chordPart.start(0);
-
-                    const leadPart = regPart(new Tone.Part((time, ev) => {
-                        leadSynth.triggerAttackRelease(ev.n, ev.d, time, 0.85);
-                    }, [
-                        ["0:0:0", { n: "C#5", d: "2n" }], ["0:2:0", { n: "F#5", d: "4n" }], ["0:3:0", { n: "E5", d: "4n" }],
-                        ["1:0:0", { n: "B4", d: "2n" }],  ["1:2:0", { n: "E5", d: "4n" }],  ["1:3:0", { n: "G#5", d: "4n" }],
-                        ["2:0:0", { n: "F#5", d: "2n" }], ["2:2:0", { n: "D5", d: "4n" }],  ["2:3:0", { n: "A4", d: "4n" }],
-                        ["3:0:0", { n: "C#5", d: "2n." }],["3:3:0", { n: "B4", d: "4n" }]
-                    ]));
-                    leadPart.loop = true;
-                    leadPart.loopEnd = "4m";
-                    leadPart.start(0);
-                    break;
-                }
-
-                // --- TRACK 8 ---
-                case 7: {
-                    const vibrato = regNode(new Tone.Vibrato({ frequency: 4.5, depth: 0.22 }).connect(masterBus.delay));
-                    const bluesLead = regNode(new Tone.MonoSynth({
-                        oscillator: { type: "sawtooth" },
-                        portamento: 0.1,
-                        filter: { Q: 2.8, type: "lowpass", rolloff: -24 },
-                        envelope: { attack: 0.05, decay: 0.9, sustain: 0.65, release: 1.8 },
-                        filterEnvelope: { attack: 0.04, decay: 0.6, sustain: 0.45, baseFrequency: 480, octaves: 3.0 }
-                    }).connect(vibrato));
-                    bluesLead.volume.value = -3;
-
-                    const spacePad = regNode(new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "fatsine", count: 3, spread: 20 },
-                        envelope: { attack: 1.2, decay: 1.5, sustain: 0.85, release: 2.8 }
-                    }).connect(masterBus.reverb));
-                    spacePad.volume.value = -9;
-
-                    const padPart = regPart(new Tone.Part((time, chord) => {
-                        spacePad.triggerAttackRelease(chord, "1m", time, 0.7);
-                    }, [
-                        ["0:0:0", ["G2", "D3", "Bb3", "D4"]],
-                        ["1:0:0", ["Eb2", "Bb2", "G3", "Bb3"]],
-                        ["2:0:0", ["C2", "G2", "Eb3", "G3"]],
-                        ["3:0:0", ["D2", "A2", "F#3", "C4"]]
-                    ]));
-                    padPart.loop = true;
-                    padPart.loopEnd = "4m";
-                    padPart.start(0);
-
-                    const bluesSolo = regPart(new Tone.Part((time, ev) => {
-                        bluesLead.triggerAttackRelease(ev.n, ev.d, time, 0.85);
-                    }, [
-                        ["0:0:0", { n: "D5", d: "4n." }], ["0:1:2", { n: "G5", d: "4n." }], ["0:3:0", { n: "F5", d: "4n" }],
-                        ["1:0:0", { n: "Eb5", d: "2n" }], ["1:2:0", { n: "D5", d: "4n" }],  ["1:3:0", { n: "Bb4", d: "4n" }],
-                        ["2:0:0", { n: "C5", d: "4n." }], ["2:1:2", { n: "Eb5", d: "4n." }],["2:3:0", { n: "D5", d: "4n" }],
-                        ["3:0:0", { n: "A4", d: "2n" }],  ["3:2:0", { n: "C5", d: "4n" }],  ["3:3:0", { n: "D5", d: "4n" }]
-                    ]));
-                    bluesSolo.loop = true;
-                    bluesSolo.loopEnd = "4m";
-                    bluesSolo.start(0);
-                    break;
-                }
-            }
-        }
-
-        let trackSelectEl = null;
-        function ensureTrackSelector() {
-            if (!matrixArtist || trackSelectEl) return;
-            matrixArtist.innerHTML = "";
-            trackSelectEl = document.createElement("select");
-            trackSelectEl.setAttribute("aria-label", "Select Track");
-            trackSelectEl.style.cssText = "background:rgba(15,22,38,0.8);color:var(--text-muted);border:1px solid var(--border-color);border-radius:4px;padding:1px 4px;font:inherit;font-size:0.65rem;cursor:pointer;outline:none;width:100%;";
-            tracks.forEach((t, idx) => {
-                const opt = document.createElement("option");
-                opt.value = idx;
-                opt.textContent = `${t.title} (${t.duration})`;
-                opt.style.background = "#050812";
-                opt.style.color = "#e7edf7";
-                trackSelectEl.appendChild(opt);
-            });
-            trackSelectEl.addEventListener("change", (e) => {
-                const wasPlaying = isPlaying;
-                pause();
-                loadSong(parseInt(e.target.value, 10), wasPlaying);
-            });
-            matrixArtist.appendChild(trackSelectEl);
-        }
-
-        async function play() {
-            if (typeof Tone !== 'undefined') {
-                await Tone.start();
-                if (!activeParts.length) {
-                    buildTrack(currentSongIndex);
-                }
-                Tone.Transport.start();
-            }
-            if (elapSec >= durSec) return nextSong();
-            isPlaying = true;
-            if (record) record.classList.add('playing');
-            if (btnPlay) btnPlay.textContent = "⏸";
-            if (timer) clearInterval(timer);
-            timer = setInterval(() => {
-                elapSec++;
-                if (elapSec >= durSec) {
-                    pause();
-                    setTimeout(() => nextSong(), 600);
-                }
-            }, 1000);
+        function play() {
+            audio.play().then(() => {
+                isPlaying = true;
+                if (record) record.classList.add('playing');
+                if (btnPlay) btnPlay.textContent = "⏸";
+            }).catch(err => console.warn("Audio playback blocked:", err));
         }
 
         function pause() {
+            audio.pause();
             isPlaying = false;
-            if (typeof Tone !== 'undefined' && audioInitialized) {
-                Tone.Transport.pause();
-            }
             if (record) record.classList.remove('playing');
             if (btnPlay) btnPlay.textContent = "▶";
-            if (timer) clearInterval(timer);
         }
 
         function loadSong(index, autoPlay = true) {
-            currentSongIndex = index !== undefined ? (index + tracks.length) % tracks.length : 0;
+            currentSongIndex = (index + tracks.length) % tracks.length;
             const current = tracks[currentSongIndex];
+
+            audio.src = current.src;
+            audio.load();
 
             if (matrixNP) {
                 matrixNP.textContent = current.title;
-                matrixNP.removeAttribute('href');
-                matrixNP.style.pointerEvents = 'none';
+                matrixNP.title = `${current.title} — ${current.artist} (${current.cover})`;
             }
-
-            ensureTrackSelector();
-            if (trackSelectEl) {
-                trackSelectEl.value = String(currentSongIndex);
-            } else if (matrixArtist) {
-                matrixArtist.textContent = current.subtitle;
-            }
-
-            const parts = current.duration.split(':');
-            durSec = (parseInt(parts[0], 10) || 3) * 60 + (parseInt(parts[1], 10) || 0);
-            elapSec = 0;
-
-            if (typeof Tone !== 'undefined' && audioInitialized) {
-                buildTrack(currentSongIndex);
-            }
+            if (matrixArtist) matrixArtist.textContent = `orig. ${current.artist}`;
+            if (matrixCover) matrixCover.textContent = current.cover;
 
             if (autoPlay) {
                 play();
+            } else {
+                pause();
             }
         }
 
-        function prevSong() { pause(); loadSong(currentSongIndex - 1, true); }
-        function nextSong() { pause(); loadSong(currentSongIndex + 1, true); }
+        function prevSong() { loadSong(currentSongIndex - 1, true); }
+        function nextSong() { loadSong(currentSongIndex + 1, true); }
+
+        audio.addEventListener('ended', nextSong);
 
         if (btnPlay) btnPlay.onclick = () => isPlaying ? pause() : play();
         if (document.getElementById('btn-prev')) document.getElementById('btn-prev').onclick = prevSong;
         if (document.getElementById('btn-next')) document.getElementById('btn-next').onclick = nextSong;
 
         loadSong(0, false);
-
     </script>
 </body>
 </html>
